@@ -101,9 +101,9 @@ document.querySelectorAll(".dashboard-tab").forEach(button => {
     button.addEventListener("click", () => {
         document.querySelectorAll(".dashboard-tab").forEach(tab => tab.classList.remove("active"));
         button.classList.add("active");
-        
+
         activeTab = button.dataset.tab; // expected values: "reports" or "wip"
-        
+
         if (activeTab === "wip") {
             loadPendingWIP();
         } else {
@@ -232,7 +232,7 @@ function renderReports() {
 
 function renderPendingWIPList() {
     if (activeTab !== "wip") return;
-    
+
     const searchValue = searchText.value.trim().toLowerCase();
     const filtered = allPendingWIP.filter(item => {
         if (!searchValue) return true;
@@ -340,8 +340,9 @@ function getFilteredReports() {
                         machine.process,
                         machine.machine,
                         machine.status,
-                        machine.product,
+                        machine.jobNo,
                         machine.jobName,
+                        machine.product,
                         machine.remarks,
                         machine.coilDetails
                     ].join(" ");
@@ -420,6 +421,7 @@ function createMachinePreview(machines) {
 
     return machines.map(function (item) {
         let details = "";
+        const jobNameValue = item.jobName || item.product || "";
 
         if (item.length) {
             details += `Length: ${escapeHTML(item.length)} m`;
@@ -436,14 +438,14 @@ function createMachinePreview(machines) {
         if (item.hold_reels) {
             details += `${details ? " • " : ""}Hold Reels: ${escapeHTML(item.hold_reels)}`;
         }
-        if (item.product) {
-            details += `${details ? " • " : ""}${escapeHTML(item.product)}`;
+        if (item.jobNo) {
+            details += `${details ? " • " : ""}Job No.: ${escapeHTML(item.jobNo)}`;
+        }
+        if (jobNameValue) {
+            details += `${details ? " • " : ""}Job Name: ${escapeHTML(jobNameValue)}`;
         }
         if (item.totalCoils) {
             details += `${details ? " • " : ""}Coils: ${escapeHTML(item.totalCoils)}`;
-        }
-        if (item.jobName) {
-            details += `${details ? " • " : ""}Job: ${escapeHTML(item.jobName)}`;
         }
 
         return `
@@ -481,10 +483,8 @@ function openEditModal(report) {
 function openWIPEditModal(record) {
     currentWIP = JSON.parse(JSON.stringify(record));
 
-    // Create or reuse an edit modal structure for WIP items
     let wipModal = document.getElementById("wipEditModal");
     if (!wipModal) {
-        // Dynamically inject modal HTML if it doesn't exist in HTML template
         const modalDiv = document.createElement("div");
         modalDiv.id = "wipEditModal";
         modalDiv.className = "modal hidden";
@@ -524,7 +524,6 @@ function openWIPEditModal(record) {
         document.body.appendChild(modalDiv);
         wipModal = modalDiv;
 
-        // Bind events for dynamically created modal
         document.getElementById("closeWIPModal").addEventListener("click", closeWIPEditModal);
         document.getElementById("cancelWIPEdit").addEventListener("click", closeWIPEditModal);
         document.getElementById("saveWIPChangesButton").addEventListener("click", saveWIPChanges);
@@ -723,16 +722,16 @@ function createMachineEditor(machineItem, index) {
                 <input type="text" class="field-hold-reels" placeholder="Hold Reels">
             </div>
             <div class="form-group">
-                <label>Product</label>
-                <input type="text" class="field-product" placeholder="Product">
-            </div>
-            <div class="form-group">
-                <label>Total Coils</label>
-                <input type="text" class="field-total-coils" placeholder="Total coils">
+                <label>Job No.</label>
+                <input type="text" class="field-job-no" placeholder="Job no.">
             </div>
             <div class="form-group">
                 <label>Job Name</label>
                 <input type="text" class="field-job-name" placeholder="Job name">
+            </div>
+            <div class="form-group">
+                <label>Total Coils</label>
+                <input type="text" class="field-total-coils" placeholder="Total coils">
             </div>
             <div class="form-group full-width">
                 <label>Coil Details</label>
@@ -762,9 +761,9 @@ function createMachineEditor(machineItem, index) {
     card.querySelector(".field-speed").value = machineItem.speed || "";
     card.querySelector(".field-reels").value = machineItem.reels || "";
     card.querySelector(".field-hold-reels").value = machineItem.hold_reels || "";
-    card.querySelector(".field-product").value = machineItem.product || "";
+    card.querySelector(".field-job-no").value = machineItem.jobNo || "";
+    card.querySelector(".field-job-name").value = machineItem.jobName || machineItem.product || "";
     card.querySelector(".field-total-coils").value = machineItem.totalCoils || "";
-    card.querySelector(".field-job-name").value = machineItem.jobName || "";
     card.querySelector(".field-coil-details").value = machineItem.coilDetails || "";
     card.querySelector(".field-remarks").value = machineItem.remarks || "";
 
@@ -839,10 +838,10 @@ addMachineButton.addEventListener("click", function () {
         speed: "",
         reels: "",
         hold_reels: "",
-        product: "",
+        jobNo: "",
+        jobName: "",
         totalCoils: "",
         coilDetails: "",
-        jobName: "",
         remarks: ""
     });
 
@@ -868,10 +867,10 @@ function collectMachineData() {
             speed: card.querySelector(".field-speed").value.trim(),
             reels: card.querySelector(".field-reels").value.trim(),
             hold_reels: card.querySelector(".field-hold-reels").value.trim(),
-            product: card.querySelector(".field-product").value.trim(),
+            jobNo: card.querySelector(".field-job-no").value.trim(),
+            jobName: card.querySelector(".field-job-name").value.trim(),
             totalCoils: card.querySelector(".field-total-coils").value.trim(),
             coilDetails: card.querySelector(".field-coil-details").value.trim(),
-            jobName: card.querySelector(".field-job-name").value.trim(),
             remarks: card.querySelector(".field-remarks").value.trim()
         };
 
@@ -880,10 +879,10 @@ function collectMachineData() {
         if (!item.speed) delete item.speed;
         if (!item.reels) delete item.reels;
         if (!item.hold_reels) delete item.hold_reels;
-        if (!item.product) delete item.product;
+        if (!item.jobNo) delete item.jobNo;
+        if (!item.jobName) delete item.jobName;
         if (!item.totalCoils) delete item.totalCoils;
         if (!item.coilDetails) delete item.coilDetails;
-        if (!item.jobName) delete item.jobName;
         if (!item.remarks) delete item.remarks;
 
         machines.push(item);
