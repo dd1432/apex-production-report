@@ -1,4 +1,3 @@
-
 import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
@@ -571,9 +570,15 @@ function renderProcessFields() {
                     <input type="number" id="speed" min="0" placeholder="Enter speed">
                 </div>
             </div>
-            <div class="form-group">
-                <label>Product</label>
-                <input type="text" id="product" placeholder="Enter product">
+            <div class="grid">
+                <div class="form-group">
+                    <label>Job No.</label>
+                    <input type="text" id="jobNo" placeholder="Enter job no.">
+                </div>
+                <div class="form-group">
+                    <label>Job Name</label>
+                    <input type="text" id="jobName" placeholder="Enter job name">
+                </div>
             </div>
         `;
     }
@@ -593,9 +598,15 @@ function renderProcessFields() {
                     <input type="number" id="speed" min="0" placeholder="Enter speed">
                 </div>
             </div>
-            <div class="form-group">
-                <label>Product</label>
-                <input type="text" id="product" placeholder="Enter product">
+            <div class="grid">
+                <div class="form-group">
+                    <label>Job No.</label>
+                    <input type="text" id="jobNo" placeholder="Enter job no.">
+                </div>
+                <div class="form-group">
+                    <label>Job Name</label>
+                    <input type="text" id="jobName" placeholder="Enter job name">
+                </div>
             </div>
         `;
     }
@@ -615,9 +626,15 @@ function renderProcessFields() {
                     <input type="number" id="speed" min="0" placeholder="Enter speed">
                 </div>
             </div>
-            <div class="form-group">
-                <label>Product</label>
-                <input type="text" id="product" placeholder="Enter product">
+            <div class="grid">
+                <div class="form-group">
+                    <label>Job No.</label>
+                    <input type="text" id="jobNo" placeholder="Enter job no.">
+                </div>
+                <div class="form-group">
+                    <label>Job Name</label>
+                    <input type="text" id="jobName" placeholder="Enter job name">
+                </div>
             </div>
         `;
     }
@@ -637,9 +654,15 @@ function renderProcessFields() {
                     <input type="number" id="speed" min="0" placeholder="Enter speed">
                 </div>
             </div>
-            <div class="form-group">
-                <label>Product</label>
-                <input type="text" id="product" placeholder="Enter product">
+            <div class="grid">
+                <div class="form-group">
+                    <label>Job No.</label>
+                    <input type="text" id="jobNo" placeholder="Enter job no.">
+                </div>
+                <div class="form-group">
+                    <label>Job Name</label>
+                    <input type="text" id="jobName" placeholder="Enter job name">
+                </div>
             </div>
         `;
     }
@@ -667,9 +690,15 @@ function renderProcessFields() {
                     <input type="number" id="hold_reels" min="0" step="1" placeholder="Enter Hold Reels">
                 </div>
             </div>
-            <div class="form-group">
-                <label>Product</label>
-                <input type="text" id="product" placeholder="Enter product">
+            <div class="grid">
+                <div class="form-group">
+                    <label>Job No.</label>
+                    <input type="text" id="jobNo" placeholder="Enter job no.">
+                </div>
+                <div class="form-group">
+                    <label>Job Name</label>
+                    <input type="text" id="jobName" placeholder="Enter job name">
+                </div>
             </div>
         `;
     }
@@ -863,7 +892,8 @@ saveMachineReport.addEventListener("click", function () {
         entry.speed = getValue("speed");
         entry.reels = getValue("reels");
         entry.hold_reels = getValue("hold_reels");
-        entry.product = getValue("product");
+        entry.jobNo = getValue("jobNo");
+        entry.jobName = getValue("jobName");
     }
 
     if (process.value === "Doctoring") {
@@ -955,8 +985,8 @@ function displayEntries() {
             details += `<span>Hold Reels: ${formatText(String(item.hold_reels))} Nos</span>`;
         }
 
-        if (item.product) {
-            details += `<span>Product: ${formatText(String(item.product))}</span>`;
+        if (item.jobNo) {
+            details += `<span>Job No.: ${formatText(String(item.jobNo))}</span>`;
         }
 
         if (item.totalCoils) {
@@ -967,8 +997,9 @@ function displayEntries() {
             details += `<span>Coil Details:<br>${formatText(String(item.coilDetails))}</span>`;
         }
 
-        if (item.jobName) {
-            details += `<span>Job Name: ${formatText(String(item.jobName))}</span>`;
+        const displayJobName = item.jobName || item.product || "";
+        if (displayJobName) {
+            details += `<span>Job Name: ${formatText(String(displayJobName))}</span>`;
         }
 
         if (item.remarks) {
@@ -1109,10 +1140,10 @@ function editEntry(index) {
                 }
             }
 
-            if (item.product) {
-                const productInput = document.getElementById("product");
+            if (item.jobNo) {
+                const jobNoInput = document.getElementById("jobNo");
 
-                if (productInput) productInput.value = item.product;
+                if (jobNoInput) jobNoInput.value = item.jobNo;
             }
 
             if (item.totalCoils) {
@@ -1131,11 +1162,12 @@ function editEntry(index) {
                 }
             }
 
-            if (item.jobName) {
+            const existingJobName = item.jobName || item.product;
+            if (existingJobName) {
                 const jobNameInput = document.getElementById("jobName");
 
                 if (jobNameInput) {
-                    jobNameInput.value = item.jobName;
+                    jobNameInput.value = existingJobName;
                 }
             }
 
@@ -1555,4 +1587,3 @@ if (togglePendingWIP && pendingWIPEntrySection) {
 ===================================================== */
 
 initializeApplication();
-
