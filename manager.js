@@ -306,7 +306,6 @@ function displayTargets(date, unit) {
                     item.className = "target-item";
 
                     const colorClass = processColors[process] || "printing-bar";
-                    const remaining = Math.max(0, targetValue - achievement);
 
                     item.innerHTML = `
                         <div class="target-process-name">
@@ -629,15 +628,15 @@ function renderPendingWIP() {
 
     const count = allPendingWIP.length;
 
-const totalWeight = allPendingWIP.reduce((sum, record) => {
-    const weight = Number(record.weight);
-    return sum + (Number.isFinite(weight) ? weight : 0);
-}, 0);
+    const totalWeight = allPendingWIP.reduce((sum, record) => {
+        const weight = Number(record.weight);
+        return sum + (Number.isFinite(weight) ? weight : 0);
+    }, 0);
 
-const formattedWeight = Number(totalWeight.toFixed(2));
+    const formattedWeight = Number(totalWeight.toFixed(2));
 
-pendingWIPResultInfo.textContent =
-    `${count} roll${count === 1 ? "" : "s"} · ${formattedWeight.toLocaleString("en-IN")} kg`;
+    pendingWIPResultInfo.textContent =
+        `${count} roll${count === 1 ? "" : "s"} · ${formattedWeight.toLocaleString("en-IN")} kg`;
 
     if (count === 0) {
         pendingWIPContainer.innerHTML = `
@@ -698,33 +697,18 @@ pendingWIPResultInfo.textContent =
     sortedRecords.forEach((record, index) => {
         const row = document.createElement("tr");
 
-        // Support common field-name variants without
-        // changing the underlying Firebase record.
         const jobNo = record.jobNo ??
             record.jobNumber ??
             record.job ??
             "";
 
         const jobName = record.jobName ?? "";
-
         const status = record.status ?? "";
-
-        const rollNo = record.rollNo ??
-            record.rollNumber ??
-            "";
-
+        const rollNo = record.rollNo ?? record.rollNumber ?? "";
         const weight = record.weight ?? "";
-
         const productionDate = record.productionDate ?? "";
-
-        const remarkOnLabel = record.remarkOnLabel ??
-            record.labelRemark ??
-            record.remark ??
-            "";
-        
-        const responsiblePerson = record.responsiblePerson ??
-            record.responsible ??
-            "";
+        const remarkOnLabel = record.remarkOnLabel ?? record.labelRemark ?? record.remark ?? "";
+        const responsiblePerson = record.responsiblePerson ?? record.responsible ?? "";
 
         row.appendChild(createPendingWIPCell(index + 1));
         row.appendChild(createPendingWIPCell(jobNo));
@@ -780,13 +764,10 @@ async function releasePendingWIP(recordId, button) {
         return;
     }
 
-    // Ask for the releasing person's name.
     const releasingPerson = prompt(
         "Enter the name of the person releasing this roll:"
     );
 
-    // Cancelled, empty or whitespace-only input:
-    // do not release the record.
     if (releasingPerson === null || !releasingPerson.trim()) {
         return;
     }
@@ -805,12 +786,7 @@ async function releasePendingWIP(recordId, button) {
     }
 
     try {
-        // Delete only this record's Firebase child.
-        // Do not remove the entire pendingWIP path.
         await remove(ref(db, `pendingWIP/${recordId}`));
-
-        // The Firebase listener will update the table.
-        // The person's name is intentionally not stored.
     } catch (error) {
         console.error("Error releasing Pending WIP roll:", error);
 
@@ -1105,7 +1081,7 @@ function createProcessSection(process, machines) {
     const table = document.createElement("table");
     table.className = "machine-table";
 
-    // DOCTORING
+    // DOCTORING (unchanged)
     if (process === "Doctoring") {
         table.innerHTML = `
             <thead>
@@ -1142,7 +1118,7 @@ function createProcessSection(process, machines) {
         return section;
     }
 
-    // INSPECTION
+    // INSPECTION (unchanged)
     if (process === "Inspection") {
         table.innerHTML = `
             <thead>
@@ -1179,7 +1155,7 @@ function createProcessSection(process, machines) {
         return section;
     }
 
-    // SLITTING
+    // SLITTING ("Job No." before "Job Name", fallback from legacy "product")
     if (process === "Slitting") {
         table.innerHTML = `
             <thead>
@@ -1191,7 +1167,8 @@ function createProcessSection(process, machines) {
                     <th>Speed</th>
                     <th>Reels (Nos)</th>
                     <th>Hold Reels (Nos)</th>
-                    <th>Product</th>
+                    <th>Job No.</th>
+                    <th>Job Name</th>
                     <th>Remarks</th>
                 </tr>
             </thead>
@@ -1201,6 +1178,7 @@ function createProcessSection(process, machines) {
 
         machines.forEach(machine => {
             const row = document.createElement("tr");
+            const jobNameValue = machine.jobName || machine.product || "-";
 
             row.innerHTML = `
                 <td>${escapeHTML(machine.machine || "-")}</td>
@@ -1210,7 +1188,8 @@ function createProcessSection(process, machines) {
                 <td>${escapeHTML(machine.speed ?? "-")}</td>
                 <td>${escapeHTML(machine.reels ?? "-")}</td>
                 <td>${escapeHTML(machine.hold_reels ?? "-")}</td>
-                <td>${escapeHTML(machine.product || "-")}</td>
+                <td>${escapeHTML(machine.jobNo || "-")}</td>
+                <td>${escapeHTML(jobNameValue)}</td>
                 <td><div class="remarks">${escapeHTML(machine.remarks || "-")}</div></td>
             `;
 
@@ -1224,7 +1203,7 @@ function createProcessSection(process, machines) {
         return section;
     }
 
-    // STANDARD PROCESSES
+    // STANDARD PROCESSES ("Job No." before "Job Name", fallback from legacy "product")
     let lengthHeading = "Length (m)";
 
     if (process === "Printing") {
@@ -1255,7 +1234,8 @@ function createProcessSection(process, machines) {
                 <th>${lengthHeading}</th>
                 <th>Weight (kg)</th>
                 <th>Speed</th>
-                <th>Product</th>
+                <th>Job No.</th>
+                <th>Job Name</th>
                 <th>Remarks</th>
             </tr>
         </thead>
@@ -1265,6 +1245,7 @@ function createProcessSection(process, machines) {
 
     machines.forEach(machine => {
         const row = document.createElement("tr");
+        const jobNameValue = machine.jobName || machine.product || "-";
 
         row.innerHTML = `
             <td>${escapeHTML(machine.machine || "-")}</td>
@@ -1272,7 +1253,8 @@ function createProcessSection(process, machines) {
             <td>${escapeHTML(machine.length ?? "-")}</td>
             <td>${escapeHTML(machine.weight ?? "-")}</td>
             <td>${escapeHTML(machine.speed ?? "-")}</td>
-            <td>${escapeHTML(machine.product || "-")}</td>
+            <td>${escapeHTML(machine.jobNo || "-")}</td>
+            <td>${escapeHTML(jobNameValue)}</td>
             <td><div class="remarks">${escapeHTML(machine.remarks || "-")}</div></td>
         `;
 
@@ -1351,13 +1333,16 @@ function generateReportText(report) {
                 text += `Weight: ${machine.weight ?? "-"} kg\n`;
                 text += `Job Name: ${machine.jobName || "-"}\n`;
             } else if (process === "Slitting") {
+                const jobNameValue = machine.jobName || machine.product || "-";
                 text += `Slitted Length: ${machine.length ?? "-"} m\n`;
                 text += `Weight: ${machine.weight ?? "-"} kg\n`;
                 text += `Speed: ${machine.speed ?? "-"}\n`;
                 text += `Reels: ${machine.reels ?? "-"} Nos\n`;
                 text += `Hold Reels: ${machine.hold_reels ?? "-"} Nos\n`;
-                text += `Product: ${machine.product || "-"}\n`;
+                text += `Job No.: ${machine.jobNo || "-"}\n`;
+                text += `Job Name: ${jobNameValue}\n`;
             } else {
+                const jobNameValue = machine.jobName || machine.product || "-";
                 let lengthLabel = "Length";
 
                 if (process === "Printing") {
@@ -1383,7 +1368,8 @@ function generateReportText(report) {
                 text += `${lengthLabel}: ${machine.length ?? "-"} m\n`;
                 text += `Weight: ${machine.weight ?? "-"} kg\n`;
                 text += `Speed: ${machine.speed ?? "-"}\n`;
-                text += `Product: ${machine.product || "-"}\n`;
+                text += `Job No.: ${machine.jobNo || "-"}\n`;
+                text += `Job Name: ${jobNameValue}\n`;
             }
 
             text += `Remarks: ${machine.remarks || "-"}\n\n`;
@@ -1644,4 +1630,3 @@ refreshReports.addEventListener("click", () => {
 
 loadReports();
 loadPendingWIP();
-
